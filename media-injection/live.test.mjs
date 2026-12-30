@@ -45,6 +45,8 @@ const cliEntrypoint = resolve(
     || resolve(import.meta.dirname, 'node_modules/runcloud/dist/run-cloud.js'),
 );
 const stagePath = resolve(artifactDirectory, 'stages.jsonl');
+const extraTags = JSON.parse(process.env.RUN_CLOUD_MEDIA_TAGS?.trim() || '{}');
+const expectedAndroidBackend = process.env.RUN_CLOUD_MEDIA_ANDROID_BACKEND?.trim();
 
 await mkdir(artifactDirectory, { recursive: true });
 await writeFile(stagePath, '', 'utf8');
@@ -164,6 +166,7 @@ async function runMediaProof(signal) {
               ...(platform === 'android' ? { expoSdkProfile: 'expo-54' } : {}),
               displayName: `regression:${mediaRun}:${platform}:media-${input}-${surface}-r${sessionAttempt}`,
               tags: {
+                ...extraTags,
                 suite: 'native-media-injection',
                 mediaRun,
                 platform,
@@ -186,11 +189,16 @@ async function runMediaProof(signal) {
             id: session.id,
             platform: session.platform,
             status: session.status,
+            androidBackend: session.androidBackend ?? null,
             inactivityTimeoutSeconds: session.inactivityTimeoutSeconds ?? null,
             inactivityCountdownSeconds: session.inactivityCountdownSeconds ?? null,
             createdAt: session.createdAt,
             expiresAt: session.expiresAt ?? null,
           });
+          if (expectedAndroidBackend) {
+            assert.equal(session.androidBackend, expectedAndroidBackend,
+              `the session started on ${session.androidBackend ?? 'an unnamed backend'}, not ${expectedAndroidBackend}: nothing was proved`);
+          }
 
           const deepLink = `runcloudproof://media/${input}?attempt=${encodeURIComponent(attempt)}`;
           await stage(`${stagePrefix}-app-open`, async () =>
