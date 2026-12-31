@@ -46,6 +46,7 @@ const cliEntrypoint = resolve(
 );
 const stagePath = resolve(artifactDirectory, 'stages.jsonl');
 const extraTags = JSON.parse(process.env.RUN_CLOUD_MEDIA_TAGS?.trim() || '{}');
+const createOptions = JSON.parse(process.env.RUN_CLOUD_MEDIA_CREATE_OPTIONS?.trim() || '{}');
 const expectedAndroidBackend = process.env.RUN_CLOUD_MEDIA_ANDROID_BACKEND?.trim();
 
 await mkdir(artifactDirectory, { recursive: true });
@@ -163,6 +164,7 @@ async function runMediaProof(signal) {
         try {
           session = await stage(`${stagePrefix}-session-create`, async () =>
             await simulator.create({
+              ...createOptions,
               ...(platform === 'android' ? { expoSdkProfile: 'expo-54' } : {}),
               displayName: `regression:${mediaRun}:${platform}:media-${input}-${surface}-r${sessionAttempt}`,
               tags: {

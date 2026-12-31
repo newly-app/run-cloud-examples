@@ -263,3 +263,12 @@ test('native proof status and permission controls are found without platform-spe
     action: 'accessibility',
   }), false);
 });
+
+test('the live proof forwards environment-supplied create options into session create', async () => {
+  const source = await readFile(new URL('./live.test.mjs', import.meta.url), 'utf8');
+  assert.match(
+    source,
+    /const createOptions = JSON\.parse\(process\.env\.RUN_CLOUD_MEDIA_CREATE_OPTIONS\?\.trim\(\) \|\| '\{\}'\);/,
+  );
+  assert.match(source, /await simulator\.create\(\{\s*\.\.\.createOptions,/);
+});

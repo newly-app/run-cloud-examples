@@ -60,7 +60,8 @@ set `RUN_CLOUD_SDK_ENTRYPOINT` and `RUN_CLOUD_CLI_ENTRYPOINT` to release-shaped
 package entrypoints; otherwise the harness uses this directory's installed public
 packages. `RUN_CLOUD_MEDIA_TAGS` adds session tags (a JSON object), and
 `RUN_CLOUD_MEDIA_ANDROID_BACKEND` fails the run when the session starts on another
-Android backend.
+Android backend. `RUN_CLOUD_MEDIA_CREATE_OPTIONS` (a JSON object) adds extra
+options to each session's create call.
 
 Each combination creates separate sessions for the SDK and CLI injection paths so
 the second assertion cannot reuse media left by the first. The suite releases every
